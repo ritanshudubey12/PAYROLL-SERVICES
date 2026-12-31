@@ -1,0 +1,3118 @@
+{
+  "info": {
+    "name": "SS-04 Benefits & Reimbursement Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{static_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "00 Health",
+      "item": [
+        {
+          "name": "Health [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ready [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/ready"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Benefits",
+      "item": [
+        {
+          "name": "Create category [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"MED\",\n  \"name\": \"Medical\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('category_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List categories [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create plan [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": \"{{category_id}}\",\n  \"code\": \"MED-2026\",\n  \"name\": \"Medical 2026\",\n  \"annual_limit\": \"50000.00\",\n  \"currency\": \"INR\",\n  \"effective_from\": \"2026-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('plan_id', String(pm.response.json().data.id));",
+                  "pm.environment.set('plan_version', String(pm.response.json().data.version));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List plans [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/plans"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update plan [200]",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "If-Match",
+                "value": "{{plan_version}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/plans/{{plan_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Medical 2026 (revised)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add eligibility rule [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/plans/{{plan_id}}/eligibility-rules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rule_type\": \"EMPLOYMENT_STATUS\",\n  \"rule_value\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enroll employee [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/enrollments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan_id\": \"{{plan_id}}\",\n  \"employee_id\": \"10001\",\n  \"effective_from\": \"2026-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('enrollment_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List enrollments [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/enrollments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Flexi election [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/elections",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollment_id\": \"{{enrollment_id}}\",\n  \"component\": \"DENTAL\",\n  \"amount\": \"5000.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Entitlements [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/employees/10001/entitlements"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('balance', () => pm.expect(pm.response.json().data.items[0].available).to.eql('45000.0000'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Reimbursements",
+      "item": [
+        {
+          "name": "Create expense category [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/expense-categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"TRAVEL\",\n  \"name\": \"Travel\",\n  \"per_claim_limit\": \"10000.00\",\n  \"receipt_required\": true,\n  \"taxable\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('expense_category_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List expense categories [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/expense-categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create claim [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/claims",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": \"{{expense_category_id}}\",\n  \"employee_id\": \"10001\",\n  \"currency\": \"INR\",\n  \"payment_channel\": \"PAYROLL\",\n  \"items\": [\n    {\n      \"description\": \"Cab\",\n      \"expense_date\": \"2026-12-10\",\n      \"amount\": \"1500.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('claim_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add receipt [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/claims/{{claim_id}}/receipts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_name\": \"a.pdf\",\n  \"content_type\": \"application/pdf\",\n  \"checksum\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"size_bytes\": \"2048\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit claim [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/claims/{{claim_id}}/submit"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve claim (checker) [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/claims/{{claim_id}}/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Verified by checker\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get claim [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/claims/{{claim_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create second claim [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/claims",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": \"{{expense_category_id}}\",\n  \"employee_id\": \"10001\",\n  \"currency\": \"INR\",\n  \"payment_channel\": \"SEPARATE\",\n  \"items\": [\n    {\n      \"description\": \"Train\",\n      \"expense_date\": \"2026-12-10\",\n      \"amount\": \"700.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('claim2_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add receipt to second claim [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/claims/{{claim2_id}}/receipts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_name\": \"b.pdf\",\n  \"content_type\": \"application/pdf\",\n  \"checksum\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\n  \"size_bytes\": \"2048\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit second claim [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/claims/{{claim2_id}}/submit"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject second claim [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/claims/{{claim2_id}}/reject",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Wrong date\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create third claim [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/claims",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": \"{{expense_category_id}}\",\n  \"employee_id\": \"10001\",\n  \"currency\": \"INR\",\n  \"payment_channel\": \"SEPARATE\",\n  \"items\": [\n    {\n      \"description\": \"Bus\",\n      \"expense_date\": \"2026-12-10\",\n      \"amount\": \"100.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('claim3_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel third claim [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/claims/{{claim3_id}}/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List claims [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/claims"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Loans",
+      "item": [
+        {
+          "name": "Create loan policy [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/loan-policies",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PL\",\n  \"max_amount\": \"100000.00\",\n  \"max_installments\": 12,\n  \"currency\": \"INR\",\n  \"effective_from\": \"2026-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('loan_policy_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List loan policies [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/loan-policies"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Apply loan [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/loan-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policy_id\": \"{{loan_policy_id}}\",\n  \"employee_id\": \"10001\",\n  \"amount\": \"6000.00\",\n  \"installments\": 3,\n  \"first_due_date\": \"2026-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('loan_request_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List loan requests [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/loan-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve loan (checker) [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/loan-requests/{{loan_request_id}}/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Verified by checker\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('loan_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Apply second loan [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/loan-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policy_id\": \"{{loan_policy_id}}\",\n  \"employee_id\": \"10002\",\n  \"amount\": \"3000.00\",\n  \"installments\": 1,\n  \"first_due_date\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('loan_request2_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject second loan [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/loan-requests/{{loan_request2_id}}/reject",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Policy mismatch\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Disbursement succeeded [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/loans/{{loan_id}}/disbursement-outcome",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_reference\": \"PAY-{{$guid}}\",\n  \"outcome\": \"SUCCEEDED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List loans [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/loans"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Installment schedule [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/loans/{{loan_id}}/installments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('installment_id', String(pm.response.json().data.items[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Partial repayment [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/loans/{{loan_id}}/repayments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"installment_id\": \"{{installment_id}}\",\n  \"amount\": \"500.00\",\n  \"reference\": \"RCPT-{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Salary advances",
+      "item": [
+        {
+          "name": "Create advance policy [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/advance-policies",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"ADV\",\n  \"max_amount\": \"20000.00\",\n  \"currency\": \"INR\",\n  \"effective_from\": \"2026-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('advance_policy_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List advance policies [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/advance-policies"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Request advance [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/advance-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policy_id\": \"{{advance_policy_id}}\",\n  \"employee_id\": \"10001\",\n  \"amount\": \"500.00\",\n  \"recovery_date\": \"2026-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('advance_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List advance requests [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/advance-requests"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve advance (checker) [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/advance-requests/{{advance_id}}/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Verified by checker\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Request second advance [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/advance-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policy_id\": \"{{advance_policy_id}}\",\n  \"employee_id\": \"10002\",\n  \"amount\": \"900.00\",\n  \"recovery_date\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('advance2_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject second advance [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/advance-requests/{{advance2_id}}/reject",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Not eligible\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Advance disbursement succeeded [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/advance-requests/{{advance_id}}/disbursement-outcome",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_reference\": \"PAY-{{$guid}}\",\n  \"outcome\": \"SUCCEEDED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recovery schedule [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/advance-requests/{{advance_id}}/recovery"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Payroll integration",
+      "item": [
+        {
+          "name": "Generate snapshot [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/payroll-snapshots",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"period_start\": \"2026-12-01\",\n  \"period_end\": \"2026-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('snapshot_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List snapshots [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/payroll-snapshots"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get snapshot (payroll-core token) [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/payroll-snapshots/{{snapshot_id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{payroll_core_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reserve [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/payroll-snapshots/{{snapshot_id}}/reserve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pay_run_id\": \"80001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Release [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/payroll-snapshots/{{snapshot_id}}/release",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pay_run_id\": \"80001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Generate new snapshot [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/payroll-snapshots",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"period_start\": \"2026-12-01\",\n  \"period_end\": \"2026-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('snapshot_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reserve new [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/payroll-snapshots/{{snapshot_id}}/reserve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pay_run_id\": \"80001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consume [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/payroll-snapshots/{{snapshot_id}}/consume",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pay_run_id\": \"80001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Employee statement [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/employees/10001/statement"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Exit review [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/employees/10001/exit-review"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "99 Security checks (errors are expected)",
+      "item": [
+        {
+          "name": "No token [401]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/plans",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong token [401]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/plans",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "wrong-token",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create loan as maker [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/loan-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policy_id\": \"{{loan_policy_id}}\",\n  \"employee_id\": \"10003\",\n  \"amount\": \"100.00\",\n  \"installments\": 1,\n  \"first_due_date\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('self_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Maker cannot approve own loan [403]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/loan-requests/{{self_id}}/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Verified by checker\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Other tenant cannot see claim [404]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/benefits/claims/{{claim_id}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: 'tenant_id', value: '9999' });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
