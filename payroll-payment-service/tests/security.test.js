@@ -26,6 +26,8 @@ test('rejects duplicate identity headers', () => {
 });
 test('rejects callers without the permission', () => {
   assert.throws(() => requirePermission({ caller: 'x', permissions: ['a'] }, 'b'), { status: 403 });
+  assert.throws(() => requirePermission({ caller: 'x', permissions: ['a'] }, undefined), { status: 403 });
+  requirePermission({ caller: 'bff', permissions: ['*'] }, undefined);
 });
 test('keeps BIGINT ids above the JS safe integer as strings', () => {
   assert.ok(isId('9223372036854775807'));

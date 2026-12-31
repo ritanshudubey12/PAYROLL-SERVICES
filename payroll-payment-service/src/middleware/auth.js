@@ -36,7 +36,8 @@ function auth(callers) {
 }
 
 function requirePermission(ctx, permission) {
-  if (permission && !ctx.permissions.includes('*') && !ctx.permissions.includes(permission)) {
+  // Default deny: a limited caller only reaches routes that name one of its permissions.
+  if (!ctx.permissions.includes('*') && !ctx.permissions.includes(permission)) {
     fail(403, 'FORBIDDEN', `Caller ${ctx.caller} lacks permission ${permission}`);
   }
 }
