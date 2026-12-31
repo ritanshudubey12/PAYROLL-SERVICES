@@ -1,0 +1,2425 @@
+{
+  "info": {
+    "name": "SS-05 Payroll Payment & Reconciliation Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{static_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "00 Health",
+      "item": [
+        {
+          "name": "Health [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ready [200]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/ready"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Banking setup",
+      "item": [
+        {
+          "name": "Create sandbox provider [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/provider-configs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"sandbox\",\n  \"mode\": \"SANDBOX\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('provider_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List providers [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/provider-configs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create funding account [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/funding-accounts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider_id\": \"{{provider_id}}\",\n  \"label\": \"Salary account\",\n  \"account_number\": \"001122334455\",\n  \"available_balance\": \"1000000.00\",\n  \"currency\": \"INR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('funding_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List funding accounts [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/funding-accounts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Successful batch",
+      "item": [
+        {
+          "name": "Create batch [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_type\": \"PAYROLL_RUN\",\n  \"source_id\": \"80001\",\n  \"funding_account_id\": \"{{funding_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('batch_id', String(pm.response.json().data.id));",
+                  "pm.environment.set('instruction_id', String(pm.response.json().data.items[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List batches [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validate [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{batch_id}}/validate"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve (checker) [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{batch_id}}/approve"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute [202]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{batch_id}}/execute"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Batch completed [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{batch_id}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "setTimeout(() => {}, 2500);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status is COMPLETED', () => pm.expect(pm.response.json().data.status).to.eql('COMPLETED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Instruction detail [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/instructions/{{instruction_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status is SUCCEEDED', () => pm.expect(pm.response.json().data.status).to.eql('SUCCEEDED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attempt history [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/instructions/{{instruction_id}}/attempts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('paid_reference', String(pm.response.json().data.items[0].provider_reference));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create bank file [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/bank-files",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batch_id\": \"{{batch_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('file_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download bank file [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/bank-files/{{file_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Failure and retry",
+      "item": [
+        {
+          "name": "Create batch [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_type\": \"PAYROLL_RUN\",\n  \"source_id\": \"80003\",\n  \"funding_account_id\": \"{{funding_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('batch2_id', String(pm.response.json().data.id));",
+                  "pm.environment.set('failed_id', String(pm.response.json().data.items[1].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validate [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{batch2_id}}/validate"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve (checker) [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{batch2_id}}/approve"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute [202]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{batch2_id}}/execute"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Second item failed [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/instructions/{{failed_id}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "setTimeout(() => {}, 2000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status is FAILED', () => pm.expect(pm.response.json().data.status).to.eql('FAILED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retry failed item [202]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/instructions/{{failed_id}}/retry"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retry succeeded [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/instructions/{{failed_id}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "setTimeout(() => {}, 2500);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status is SUCCEEDED', () => pm.expect(pm.response.json().data.status).to.eql('SUCCEEDED'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Pending payment and webhook",
+      "item": [
+        {
+          "name": "Create batch [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_type\": \"PAYROLL_RUN\",\n  \"source_id\": \"80009\",\n  \"funding_account_id\": \"{{funding_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('batch3_id', String(pm.response.json().data.id));",
+                  "pm.environment.set('pending_id', String(pm.response.json().data.items[1].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validate [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{batch3_id}}/validate"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve (checker) [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{batch3_id}}/approve"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute [202]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{batch3_id}}/execute"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Still pending [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/instructions/{{pending_id}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "setTimeout(() => {}, 2000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status is PENDING', () => pm.expect(pm.response.json().data.status).to.eql('PENDING'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attempt reference [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/instructions/{{pending_id}}/attempts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('pending_reference', String(pm.response.json().data.items[0].provider_reference));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Signed webhook [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-timestamp",
+                "value": "{{webhook_ts}}"
+              },
+              {
+                "key": "x-signature",
+                "value": "{{webhook_signature}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/webhooks/sandbox",
+            "body": {
+              "mode": "raw",
+              "raw": "{{webhook_body}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = JSON.stringify({ event_id: 'evt-' + Date.now(), provider_reference: pm.environment.get('pending_reference'), status: 'SUCCEEDED' });",
+                  "const ts = String(Math.floor(Date.now() / 1000));",
+                  "pm.environment.set('webhook_body', body);",
+                  "pm.environment.set('webhook_ts', ts);",
+                  "pm.environment.set('webhook_signature', CryptoJS.HmacSHA256(`${ts}.${body}`, pm.environment.get('webhook_secret')).toString());",
+                  "pm.environment.set('first_body', body);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('result is APPLIED', () => pm.expect(pm.response.json().data.result).to.eql('APPLIED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replayed webhook is ignored [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-timestamp",
+                "value": "{{webhook_ts}}"
+              },
+              {
+                "key": "x-signature",
+                "value": "{{webhook_signature}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/webhooks/sandbox",
+            "body": {
+              "mode": "raw",
+              "raw": "{{webhook_body}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ts = String(Math.floor(Date.now() / 1000));",
+                  "pm.environment.set('webhook_ts', ts);",
+                  "pm.environment.set('webhook_signature', CryptoJS.HmacSHA256(`${ts}.${pm.environment.get('webhook_body')}`, pm.environment.get('webhook_secret')).toString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('result is DUPLICATE', () => pm.expect(pm.response.json().data.result).to.eql('DUPLICATE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paid after webhook [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/instructions/{{pending_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status is SUCCEEDED', () => pm.expect(pm.response.json().data.status).to.eql('SUCCEEDED'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Cancel",
+      "item": [
+        {
+          "name": "Create batch [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_type\": \"PAYROLL_RUN\",\n  \"source_id\": \"80005\",\n  \"funding_account_id\": \"{{funding_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('batch4_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{batch4_id}}/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Reconciliation",
+      "item": [
+        {
+          "name": "Import statement [202]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/statements/imports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"funding_account_id\": \"{{funding_id}}\",\n  \"entries\": [\n    {\n      \"reference\": \"{{paid_reference}}\",\n      \"direction\": \"DEBIT\",\n      \"value_date\": \"{{today}}\",\n      \"amount\": \"35000.00\",\n      \"currency\": \"INR\"\n    },\n    {\n      \"reference\": \"UNKNOWN-{{$guid}}\",\n      \"direction\": \"DEBIT\",\n      \"value_date\": \"{{today}}\",\n      \"amount\": \"10.00\",\n      \"currency\": \"INR\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('today', new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Open period [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/reconciliations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"funding_account_id\": \"{{funding_id}}\",\n  \"period_start\": \"{{today}}\",\n  \"period_end\": \"{{today}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('period_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Run matching [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/reconciliations/{{period_id}}/match"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('1 matched, 1 exception', () => pm.expect(pm.response.json().data).to.eql({ matched: 1, exceptions: 1 }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List exceptions [200]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/reconciliations/{{period_id}}/exceptions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('exception_id', String(pm.response.json().data.items[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Propose resolution [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/exceptions/{{exception_id}}/resolve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution\": \"CARRY_FORWARD\",\n  \"note\": \"Bank charge under review\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve resolution (checker) [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/exceptions/{{exception_id}}/approve"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Close period [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{checker_user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/reconciliations/{{period_id}}/close"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "99 Security checks (errors are expected)",
+      "item": [
+        {
+          "name": "No token [401]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong token [401]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "wrong-token",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate source rejected [409]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_type\": \"PAYROLL_RUN\",\n  \"source_id\": \"80001\",\n  \"funding_account_id\": \"{{funding_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create batch as maker [201]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_type\": \"PAYROLL_RUN\",\n  \"source_id\": \"80007\",\n  \"funding_account_id\": \"{{funding_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('own_id', String(pm.response.json().data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validate [200]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{own_id}}/validate"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Maker cannot approve own batch [403]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{own_id}}/approve"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paid item cannot be retried [409]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/instructions/{{instruction_id}}/retry"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bad webhook signature [401]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-timestamp",
+                "value": "{{webhook_ts}}"
+              },
+              {
+                "key": "x-signature",
+                "value": "{{webhook_signature}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/webhooks/sandbox",
+            "body": {
+              "mode": "raw",
+              "raw": "{{webhook_body}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('webhook_signature', '00');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Other tenant cannot see batch [404]",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tenant_id",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "organization_id",
+                "value": "{{organization_id}}"
+              },
+              {
+                "key": "software_id",
+                "value": "{{software_id}}"
+              },
+              {
+                "key": "user_id",
+                "value": "{{user_id}}"
+              },
+              {
+                "key": "request_id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/payments/batches/{{batch_id}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: 'tenant_id', value: '9999' });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

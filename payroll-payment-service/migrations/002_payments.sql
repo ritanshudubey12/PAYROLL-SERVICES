@@ -1,0 +1,20 @@
+SELECT scoped_table('provider_configs', 'provider TEXT NOT NULL, mode TEXT NOT NULL CHECK (mode = ''SANDBOX''), UNIQUE (tenant_id, organization_id, provider)');
+SELECT scoped_table('funding_accounts', 'provider_id BIGINT NOT NULL, label TEXT NOT NULL, masked_account TEXT NOT NULL, available_balance NUMERIC(20,4) NOT NULL, currency CHAR(3) NOT NULL, UNIQUE (tenant_id, organization_id, label)');
+SELECT scoped_table('payment_batches', 'funding_account_id BIGINT NOT NULL, source_type TEXT NOT NULL, source_id BIGINT NOT NULL, source_version TEXT NOT NULL, total NUMERIC(20,4) NOT NULL, currency CHAR(3) NOT NULL, status TEXT NOT NULL');
+SELECT scoped_table('beneficiary_snapshots', 'employee_id BIGINT NOT NULL, source_version TEXT NOT NULL, encrypted_details TEXT NOT NULL, masked_account TEXT NOT NULL');
+SELECT scoped_table('payment_instructions', 'batch_id BIGINT NOT NULL, source_type TEXT NOT NULL, source_id BIGINT NOT NULL, source_line_id BIGINT NOT NULL, employee_id BIGINT NOT NULL, beneficiary_id BIGINT NOT NULL, amount NUMERIC(20,4) NOT NULL CHECK (amount > 0), currency CHAR(3) NOT NULL, status TEXT NOT NULL');
+-- A source line can be live only once; cancelled instructions free it again.
+CREATE UNIQUE INDEX one_live_payment ON payment_instructions (tenant_id, organization_id, source_type, source_id, source_line_id) WHERE status <> 'CANCELLED';
+SELECT scoped_table('payment_approvals', 'batch_id BIGINT NOT NULL, total NUMERIC(20,4) NOT NULL');
+SELECT scoped_table('payment_attempts', 'instruction_id BIGINT NOT NULL, attempt_no INT NOT NULL, idempotency_key TEXT NOT NULL, provider_reference TEXT, status TEXT NOT NULL, failure_reason TEXT, UNIQUE (tenant_id, organization_id, instruction_id, attempt_no)');
+CREATE INDEX ON payment_attempts (provider_reference);
+SELECT scoped_table('payment_status_history', 'instruction_id BIGINT NOT NULL, from_status TEXT, to_status TEXT NOT NULL, note TEXT');
+SELECT scoped_table('payment_ledger_entries', 'instruction_id BIGINT NOT NULL, entry_type TEXT NOT NULL, amount NUMERIC(20,4) NOT NULL, currency CHAR(3) NOT NULL, UNIQUE (tenant_id, organization_id, instruction_id, entry_type)');
+SELECT scoped_table('bank_file_exports', 'batch_id BIGINT NOT NULL, encrypted_content TEXT NOT NULL, checksum TEXT NOT NULL, row_count INT NOT NULL');
+CREATE TABLE webhook_receipts (provider TEXT NOT NULL, event_id TEXT NOT NULL, received_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (provider, event_id));
+SELECT scoped_table('reconciliation_periods', 'funding_account_id BIGINT NOT NULL, period_start DATE NOT NULL, period_end DATE NOT NULL, status TEXT NOT NULL');
+SELECT scoped_table('statement_imports', 'funding_account_id BIGINT NOT NULL, file_hash TEXT NOT NULL, entry_count INT NOT NULL, status TEXT NOT NULL, UNIQUE (tenant_id, organization_id, file_hash)');
+SELECT scoped_table('statement_entries', 'import_id BIGINT NOT NULL, funding_account_id BIGINT NOT NULL, reference TEXT NOT NULL, direction TEXT NOT NULL CHECK (direction IN (''DEBIT'',''CREDIT'')), value_date DATE NOT NULL, amount NUMERIC(20,4) NOT NULL, currency CHAR(3) NOT NULL, status TEXT NOT NULL');
+SELECT scoped_table('reconciliation_matches', 'period_id BIGINT NOT NULL, entry_id BIGINT NOT NULL, instruction_id BIGINT NOT NULL, method TEXT NOT NULL, UNIQUE (tenant_id, organization_id, entry_id)');
+SELECT scoped_table('reconciliation_exceptions', 'period_id BIGINT NOT NULL, entry_id BIGINT NOT NULL, reason TEXT NOT NULL, status TEXT NOT NULL, resolution TEXT, instruction_id BIGINT, note TEXT, resolved_by BIGINT, UNIQUE (tenant_id, organization_id, entry_id)');
+SELECT scoped_table('payment_reversals', 'instruction_id BIGINT NOT NULL, entry_id BIGINT NOT NULL, amount NUMERIC(20,4) NOT NULL, UNIQUE (tenant_id, organization_id, instruction_id)');
