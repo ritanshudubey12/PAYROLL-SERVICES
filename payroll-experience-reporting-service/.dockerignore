@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+coverage/
+logs/
+.pgdata/
+.pgdata-test/
+storage/
+*.log
+postman/*.postman_environment.json
+.git
