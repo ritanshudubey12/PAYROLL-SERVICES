@@ -24,6 +24,17 @@ test('rejects duplicate identity headers', () => {
   req.rawHeaders.push('tenant_id', '9999');
   assert.throws(() => run(req), { status: 400 });
 });
+test('answers bad input with a 4xx, not a 500', () => {
+  const { errorHandler } = require('../src/shared/http');
+  const statusFor = (error) => {
+    let status;
+    errorHandler(error, { headers: {} }, { status: (code) => { status = code; return { json() {} }; } });
+    return status;
+  };
+  assert.equal(statusFor({ type: 'entity.too.large', status: 413 }), 413);
+  assert.equal(statusFor({ code: '22021' }), 400);
+  assert.equal(statusFor({ code: '22P05' }), 400);
+});
 test('rejects callers without the permission', () => {
   assert.throws(() => requirePermission({ caller: 'x', permissions: ['a'] }, 'b'), { status: 403 });
   assert.throws(() => requirePermission({ caller: 'x', permissions: ['a'] }, undefined), { status: 403 });

@@ -73,6 +73,10 @@ function errorHandler(error, req, res, next) { // eslint-disable-line no-unused-
   if (!(error instanceof AppError)) {
     if (error.code === '23505') [status, code, message] = [409, 'DUPLICATE', 'A record with the same business key already exists'];
     else if (error.type === 'entity.parse.failed') [status, code, message] = [400, 'MALFORMED_JSON', 'Request body is not valid JSON'];
+    else if (error.type === 'entity.too.large') [status, code, message] = [413, 'PAYLOAD_TOO_LARGE', 'Request body is too large'];
+    // PostgreSQL class 22 is bad input data, for example a NUL character in a string
+    else if (/^22/.test(error.code || '')) [status, code, message] = [400, 'VALIDATION_ERROR', 'Request contains a value that cannot be stored'];
+    else if (error.status >= 400 && error.status < 500) [status, code] = [error.status, 'BAD_REQUEST'];
     else {
       console.error(`[${req.ctx?.request_id || '-'}]`, error.message);
       [status, code, message] = [500, 'INTERNAL_ERROR', 'Unexpected error'];

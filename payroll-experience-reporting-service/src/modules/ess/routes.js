@@ -47,10 +47,14 @@ r.get('/me/payments', {}, async ({ db, ctx }) => ({ items: await payments(db, ct
 
 r.post('/me/tax-declarations', { status: 202, idempotent: true }, async ({ ctx, body }) => {
   const data = validate(body, { financial_year: 'string', declarations: 'array' });
+  if (!/^\d{4}-\d{2}$/.test(data.financial_year)) fail(400, 'VALIDATION_ERROR', 'financial_year must look like 2026-27');
+  data.declarations = data.declarations.map((d) => validate(d, { section: 'string', amount: 'money' }));
   return sources.submitTaxDeclaration(ctx, { ...data, employee_id: await sources.employeeForUser(ctx) });
 });
 r.post('/me/reimbursement-claims', { status: 202, idempotent: true }, async ({ ctx, body }) => {
   const data = validate(body, { category_id: 'id', currency: 'currency', payment_channel: 'string', items: 'array' });
+  if (!['PAYROLL', 'SEPARATE'].includes(data.payment_channel)) fail(400, 'VALIDATION_ERROR', 'payment_channel must be PAYROLL or SEPARATE');
+  data.items = data.items.map((i) => validate(i, { description: 'string', expense_date: 'date', amount: 'money' }));
   // employee_id always comes from the authenticated user, never from the body.
   return sources.submitClaim(ctx, { ...data, employee_id: await sources.employeeForUser(ctx) });
 });

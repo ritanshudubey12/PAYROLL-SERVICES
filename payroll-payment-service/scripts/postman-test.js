@@ -11,6 +11,10 @@ const { startDatabase } = require('./database');
   const url = new URL(process.env.DATABASE_URL);
   url.port = String(Number(url.port) + 100);
   process.env.DATABASE_URL = url.toString();
+  // Own ports, so the test also runs while the service is up (npm run dev or Docker)
+  process.env.PORT = String(Number(process.env.PORT) + 100);
+  const environment = require('../postman/local.postman_environment.json');
+  environment.values.find((v) => v.key === 'base_url').value = `http://127.0.0.1:${process.env.PORT}`;
   const dataDir = path.join(root, '.pgdata-test');
   fs.rmSync(dataDir, { recursive: true, force: true });
   const stopDb = await startDatabase(url.toString(), dataDir);
@@ -18,7 +22,7 @@ const { startDatabase } = require('./database');
   const running = await start();
   const summary = await new Promise((resolve, reject) => newman.run({
     collection: require('../postman/collection.json'),
-    environment: require('../postman/local.postman_environment.json'),
+    environment,
     reporters: ['cli'], delayRequest: 50,
   }, (error, result) => (error ? reject(error) : resolve(result))));
   await running.stop();
