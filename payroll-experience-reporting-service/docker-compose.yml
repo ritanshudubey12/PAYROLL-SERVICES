@@ -17,6 +17,8 @@ services:
     environment:
       HOST: 0.0.0.0
       DATABASE_URL: postgresql://payroll:${DB_PASSWORD}@db:5432/payroll_experience
+    volumes:
+      - files:/app/storage
     ports:
       - '127.0.0.1:4006:4006'
     depends_on:
@@ -24,3 +26,4 @@ services:
         condition: service_healthy
 volumes:
   data:
+  files:
